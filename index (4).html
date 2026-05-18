@@ -1,0 +1,2514 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataDash - Premium AI Dashboard</title>
+
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Libraries -->
+    <!-- Chart.js for visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- PapaParse for CSV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <!-- html2pdf for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Marked for Markdown rendering in chat -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --font-main: 'Inter', sans-serif;
+            --font-heading: 'Outfit', sans-serif;
+
+            /* ================================================
+               Light Theme — Calm, Premium, Enterprise SaaS
+               Inspired by: Notion · Linear · Stripe · Vercel
+            ================================================ */
+            --bg-body: #F7F8FA;
+            --bg-card: #FFFFFF;
+            --bg-card-solid: #FFFFFF;
+            --bg-header: rgba(247, 248, 250, 0.9);
+            --bg-sidebar: #F0F2F5;
+            --text-main: #111720;
+            --text-sub: #374151;
+            --text-muted: #6B7280;
+            --border-color: #DDE1E9;
+            --border-light: #EAECF0;
+
+            /* Muted navy-blue primary — not saturated, not purple */
+            --primary: #2F6FED;
+            --primary-hover: #2558C8;
+            --primary-light: #EBF2FE;
+            --primary-muted: rgba(47, 111, 237, 0.12);
+
+            --secondary: #3B7DD8;
+            --accent: #4FA8D5;
+            --success: #16A34A;
+            --success-light: #F0FDF4;
+            --warning: #B45309;
+            --warning-light: #FFFBEB;
+            --danger: #DC2626;
+            --danger-light: #FEF2F2;
+
+            /* Refined shadows — barely-there, professional */
+            --shadow-xs: 0 1px 2px rgba(17, 23, 32, 0.04);
+            --shadow-sm: 0 1px 4px rgba(17, 23, 32, 0.06), 0 1px 2px rgba(17, 23, 32, 0.04);
+            --shadow-md: 0 4px 12px rgba(17, 23, 32, 0.06), 0 2px 4px rgba(17, 23, 32, 0.04);
+            --shadow-lg: 0 8px 24px rgba(17, 23, 32, 0.07), 0 4px 8px rgba(17, 23, 32, 0.04);
+            --shadow-card: 0 1px 3px rgba(17, 23, 32, 0.05), 0 1px 2px rgba(17, 23, 32, 0.03);
+
+            --radius-xs: 6px;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+
+            --glass-border: 1px solid #DDE1E9;
+            --glass-bg: rgba(255, 255, 255, 0.6);
+
+            /* Chart scroll bar */
+            --scrollbar-thumb: #CBD5E1;
+            --scrollbar-hover: #94A3B8;
+        }
+
+        .dark-mode {
+            /* ================================================
+               Dark Theme — Depth, Comfort, VS Code / Linear
+            ================================================ */
+            --bg-body: #0D1117;
+            --bg-card: #161B22;
+            --bg-card-solid: #161B22;
+            --bg-header: rgba(13, 17, 23, 0.92);
+            --bg-sidebar: #13181F;
+            --text-main: #CDD5DF;
+            --text-sub: #9BA9B8;
+            --text-muted: #6B7D8D;
+            --border-color: rgba(255, 255, 255, 0.07);
+            --border-light: rgba(255, 255, 255, 0.04);
+
+            --primary: #4D8EF5;
+            --primary-hover: #6BA3F7;
+            --primary-light: rgba(77, 142, 245, 0.15);
+            --primary-muted: rgba(77, 142, 245, 0.1);
+            --accent: #5BB8E8;
+
+            --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4), 0 4px 8px rgba(0, 0, 0, 0.25);
+            --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+
+            --glass-border: 1px solid rgba(255, 255, 255, 0.06);
+            --glass-bg: rgba(22, 27, 34, 0.7);
+
+            --scrollbar-thumb: #2D3748;
+            --scrollbar-hover: #4A5568;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+        }
+
+        html {
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(ellipse at 0% 0%, rgba(47, 111, 237, 0.03) 0px, transparent 60%),
+                radial-gradient(ellipse at 100% 5%, rgba(79, 168, 213, 0.03) 0px, transparent 60%);
+            background-attachment: fixed;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: var(--font-heading);
+            font-weight: 700;
+        }
+
+        /* Glassmorphism Header */
+        header {
+            position: relative;
+            top: 0;
+            z-index: 100;
+            background: var(--bg-header);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: var(--glass-border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            font-family: var(--font-main);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-icon {
+            padding: 0.5rem;
+            border-radius: 50%;
+            background: var(--bg-card-solid);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+
+        .btn-icon:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: var(--bg-card);
+            border: var(--glass-border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-card);
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .glass-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Upload Section */
+        #upload-section {
+            max-width: 800px;
+            margin: 4rem auto;
+            text-align: center;
+            border: 2px dashed var(--primary);
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            padding: 4rem 2rem;
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #upload-section:hover,
+        #upload-section.dragover {
+            background: var(--primary-light);
+            transform: scale(1.02);
+            border-color: var(--primary-hover);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .supported-formats {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .format-badge {
+            background: var(--bg-card-solid);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Sheet Selector */
+        #sheet-selector-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--bg-card-solid);
+            padding: 2rem;
+            border-radius: var(--radius-md);
+            width: 90%;
+            max-width: 400px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .sheet-select {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-body);
+            color: var(--text-main);
+            margin: 1rem 0;
+            font-family: var(--font-main);
+        }
+
+        /* Dashboard Layout */
+        #dashboard {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.5rem;
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .stat-info h4 {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+            font-family: var(--font-main);
+        }
+
+        .stat-info p {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* --- NEW LAYOUT CLASSES --- */
+        .top-dashboard-section {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 85px);
+            padding-bottom: 1.5rem;
+        }
+
+        .main-content-grid {
+            display: flex;
+            gap: 1.5rem;
+            flex: 1;
+            min-height: 0;
+        }
+
+        @media (max-width: 1024px) {
+            .top-dashboard-section {
+                height: auto;
+                min-height: 0;
+            }
+
+            .main-content-grid {
+                flex-direction: column;
+            }
+        }
+
+        .left-column {
+            flex: 0 0 30%;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .right-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            min-height: 0;
+        }
+
+        .schema-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .column-list {
+            list-style: none;
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+
+        .scroll-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            animation: bounce 2s infinite;
+            gap: 0.5rem;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-10px);
+            }
+
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .below-the-fold-section {
+            padding-bottom: 4rem;
+        }
+
+        .column-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .column-item:last-child {
+            border-bottom: none;
+        }
+
+        .badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge.numeric {
+            background: rgba(47, 111, 237, 0.08);
+            color: var(--primary);
+            letter-spacing: 0.02em;
+        }
+
+        .badge.categorical {
+            background: rgba(91, 184, 232, 0.1);
+            color: var(--accent);
+            letter-spacing: 0.02em;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            color: var(--text-main);
+        }
+
+        .panel-header i {
+            color: var(--primary);
+        }
+
+        /* Filters */
+        .filters-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+        }
+
+        .select-input {
+            width: 100%;
+            padding: 0.6rem 1rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-card-solid);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23A3AED0'%3E%3Cpath d='M12 15.6315L20.9679 4.86853L22.5321 6.13147L12 18.7685L1.46789 6.13147L3.03211 4.86853L12 15.6315Z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 12px;
+        }
+
+        .select-input:focus {
+            border-color: var(--primary);
+        }
+
+        /* ================================================
+           CHART CONTAINERS — Scroll, Overflow, Responsive
+        ================================================ */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 960px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card {
+            display: flex;
+            flex-direction: column;
+            min-height: 400px;
+        }
+
+        .chart-card.full {
+            grid-column: 1 / -1;
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .chart-controls select {
+            padding: 0.4rem 0.75rem;
+            border-radius: var(--radius-xs);
+            border: 1px solid var(--border-color);
+            background: var(--bg-body);
+            color: var(--text-main);
+            font-size: 0.82rem;
+            font-family: var(--font-main);
+            flex: 1;
+            min-width: 120px;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .chart-controls select:hover {
+            border-color: var(--primary);
+        }
+
+        .chart-controls select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-muted);
+        }
+
+        /* Outer scroll container — clips nothing, scrolls horizontally */
+        .chart-scroll-outer {
+            flex: 1;
+            overflow-x: auto;
+            overflow-y: hidden;
+            position: relative;
+            min-height: 300px;
+            /* Smooth momentum scrolling on iOS */
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom slim scrollbar for chart area */
+        .chart-scroll-outer::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        .chart-scroll-outer::-webkit-scrollbar-track {
+            background: var(--bg-body);
+            border-radius: 99px;
+        }
+
+        .chart-scroll-outer::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 99px;
+            transition: background 0.2s;
+        }
+
+        .chart-scroll-outer::-webkit-scrollbar-thumb:hover {
+            background: var(--scrollbar-hover);
+        }
+
+        /* Inner wrapper — width controlled by JS for large bar charts */
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+            min-width: 100%;
+            /* Ensures canvas fills wrapper properly */
+            display: block;
+        }
+
+        /* AI Insights */
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .insight-box {
+            background: var(--bg-card-solid);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--primary);
+            padding: 1.2rem;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .insight-box.trend {
+            border-left-color: var(--secondary);
+        }
+
+        .insight-box.anomaly {
+            border-left-color: var(--danger);
+        }
+
+        .insight-box.summary {
+            border-left-color: var(--success);
+        }
+
+        .insight-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .insight-title {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .insight-type {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            background: var(--bg-body);
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .insight-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Data Table */
+        .table-container {
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 500px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-card-solid);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Unified Custom Scrollbars for Sidebar and Tables */
+        .table-container::-webkit-scrollbar,
+        .column-list::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        .table-container::-webkit-scrollbar-track,
+        .column-list::-webkit-scrollbar-track {
+            background: transparent;
+            border-radius: 99px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb,
+        .column-list::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 99px;
+            transition: background 0.2s;
+        }
+
+        .table-container::-webkit-scrollbar-thumb:hover,
+        .column-list::-webkit-scrollbar-thumb:hover {
+            background: var(--scrollbar-hover);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: var(--bg-body);
+            padding: 0.85rem 1rem;
+            font-weight: 600;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            position: sticky;
+            top: 0;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-sub, var(--text-main));
+            white-space: nowrap;
+            font-size: 0.9rem;
+        }
+
+        /* Alternating row tint */
+        tbody tr:nth-child(even) td {
+            background-color: rgba(17, 23, 32, 0.018);
+        }
+
+        .dark-mode tbody tr:nth-child(even) td {
+            background-color: rgba(255, 255, 255, 0.025);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: var(--primary-light) !important;
+            transition: background-color 0.15s ease;
+        }
+
+        /* Loader */
+        .loader-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            flex-direction: column;
+            color: white;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, var(--bg-card-solid) 25%, var(--bg-body) 50%, var(--bg-card-solid) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 4px;
+        }
+
+        @keyframes loading {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* AI Chat Bot UI - Embedded */
+        #chatbot-toggle {
+            display: none;
+            /* Hide floating button */
+        }
+
+        #chatbot-panel {
+            flex: 1;
+            background: var(--bg-card-solid);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-card);
+            border: var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 0;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        #chatbot-panel:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .mic-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.4rem;
+            border-radius: 50%;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mic-btn:hover {
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        @keyframes listeningPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+
+        .mic-listening {
+            animation: listeningPulse 1.5s infinite;
+            background-color: var(--danger) !important;
+            color: white !important;
+        }
+
+        .chat-header {
+            padding: 1.2rem;
+            background: var(--bg-card-solid);
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-header-info i {
+            font-size: 1.5rem;
+            color: var(--text-main);
+        }
+
+        .chat-header-info h3 {
+            font-size: 1.1rem;
+            margin: 0;
+            font-family: var(--font-main);
+            font-weight: 600;
+        }
+
+        .chat-header-info p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .chat-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .chat-close:hover {
+            background: var(--bg-body);
+            color: var(--text-main);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            background: var(--bg-card-solid);
+        }
+
+        .chat-message {
+            max-width: 90%;
+            padding: 0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .message-ai {
+            align-self: flex-start;
+            background: transparent;
+            color: var(--text-main);
+            border: none;
+            box-shadow: none;
+            padding-right: 1rem;
+        }
+
+        .message-user {
+            align-self: flex-end;
+            background: var(--bg-body);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.8rem 1.2rem;
+            border-radius: 18px;
+            border-bottom-right-radius: 4px;
+            box-shadow: none;
+        }
+
+        /* Markdown styling inside AI messages */
+        .message-ai p {
+            margin-bottom: 0.5rem;
+        }
+
+        .message-ai p:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-ai strong {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .dark-mode .message-ai strong {
+            color: var(--primary-light);
+        }
+
+        .message-ai ul,
+        .message-ai ol {
+            margin-left: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .message-ai code {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85em;
+        }
+
+        .dark-mode .message-ai code {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-prompts {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding: 0.5rem 1rem;
+            background: var(--bg-card-solid);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .chat-prompts::-webkit-scrollbar {
+            display: none;
+        }
+
+        .prompt-pill {
+            padding: 0.4rem 0.8rem;
+            background: var(--bg-body);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--text-main);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .prompt-pill:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .chat-input-area {
+            padding: 1rem;
+            background: var(--bg-card-solid);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            border: 1px solid var(--border-color);
+            background: var(--bg-body);
+            color: var(--text-main);
+            border-radius: 24px;
+            padding: 0.8rem 1.2rem;
+            font-size: 0.95rem;
+            outline: none;
+            font-family: var(--font-main);
+            transition: border-color 0.2s;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary);
+        }
+
+        .chat-send {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .chat-send:hover {
+            background: var(--primary-hover);
+        }
+
+        .chat-send:disabled {
+            background: var(--border-color);
+            cursor: not-allowed;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 0.5rem;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 5.5rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #0F172A;
+            color: #fff;
+            padding: 0.65rem 1.4rem;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
+            z-index: 9998;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .dark-mode .toast {
+            background: #E2E8F0;
+            color: #0B1120;
+        }
+
+        /* Config Panel for API Key */
+        .api-config-banner {
+            background: #FFFBEB;
+            border: 1px solid #FDE68A;
+            color: #92400E;
+            padding: 0.8rem 2rem;
+            text-align: center;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .dark-mode .api-config-banner {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(245, 158, 11, 0.2);
+            color: #FCD34D;
+        }
+
+        /* ================================================
+           PDF EXPORT OPTIMIZATIONS
+        ================================================ */
+        .exporting-pdf .top-dashboard-section,
+        .exporting-pdf .left-column,
+        .exporting-pdf .right-column,
+        .exporting-pdf .schema-panel,
+        .exporting-pdf #chatbot-panel {
+            height: auto !important;
+            min-height: auto !important;
+            display: block !important;
+            flex: none !important;
+        }
+
+        .exporting-pdf .main-content-grid {
+            flex-direction: column !important;
+            height: auto !important;
+        }
+
+        .exporting-pdf .column-list,
+        .exporting-pdf .chat-messages,
+        .exporting-pdf .table-container,
+        .exporting-pdf .chart-scroll-outer {
+            overflow: visible !important;
+            max-height: none !important;
+            height: auto !important;
+        }
+
+        .exporting-pdf .charts-grid {
+            grid-template-columns: 1fr !important;
+            gap: 2rem !important;
+        }
+
+        .exporting-pdf .chart-wrapper {
+            width: 100% !important;
+        }
+
+        .exporting-pdf .scroll-divider,
+        .exporting-pdf .chat-input-area,
+        .exporting-pdf #chatbot-toggle,
+        .exporting-pdf .chat-prompts {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ==========================================
+         GEMINI API KEY CONFIGURATION 
+         Paste your Gemini API key below to enable the AI Chat!
+         Get a key from: https://aistudio.google.com/app/apikey
+    =========================================== -->
+    <script>
+        const GEMINI_API_KEY = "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";
+        // Example: const GEMINI_API_KEY = "AIzaSyB...";
+    </script>
+
+    <!-- Global Loading Overlay -->
+    <div class="loader-overlay" id="loader-overlay">
+        <div class="spinner"></div>
+        <h3 id="loader-text" style="font-family: var(--font-heading);">Processing Dataset...</h3>
+    </div>
+
+    <!-- API Warning Banner -->
+    <div class="api-config-banner" id="api-banner">
+        <i class="ri-error-warning-line"></i> <strong>AI Chat Offline:</strong> Please edit the index.html file and
+        paste your Gemini API Key in the <code>GEMINI_API_KEY</code> variable to enable AI features.
+    </div>
+
+    <!-- Header -->
+    <header>
+        <a href="#" class="logo">
+            <i class="ri-bar-chart-grouped-fill logo-icon"></i>
+            <span>DataDash</span>
+        </a>
+
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <div id="header-actions" style="display: none; gap: 0.5rem; align-items: center;">
+                <button class="btn btn-outline" id="btn-export-csv" title="Download Filtered Data as CSV">
+                    <i class="ri-file-download-line"></i> CSV
+                </button>
+                <button class="btn btn-outline" id="btn-share" title="Share Dashboard Link">
+                    <i class="ri-share-line"></i> Share
+                </button>
+                <button class="btn btn-primary" id="btn-export-pdf" title="Export Dashboard as PDF Report">
+                    <i class="ri-file-pdf-2-line"></i> Export PDF
+                </button>
+            </div>
+
+            <button class="btn-icon" id="theme-toggle" title="Toggle Dark/Light Mode">
+                <i class="ri-moon-line"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- Upload Section -->
+        <div id="upload-view">
+            <div style="text-align: center; max-width: 600px; margin: 0 auto 2rem;">
+                <h1 style="font-size: 2.5rem; margin-bottom: 1rem; color: var(--text-main);">Unlock Insights from your
+                    Data</h1>
+                <p style="color: var(--text-muted); font-size: 1.1rem;">Upload your dataset below to instantly turn raw
+                    numbers into beautiful, actionable visualizations powered by AI.</p>
+            </div>
+
+            <div id="upload-section">
+                <i class="ri-cloud-upload-line upload-icon"></i>
+                <h2>Drag & Drop your dataset here</h2>
+                <p style="color: var(--text-muted); margin-top: 0.5rem;">or click to browse your files</p>
+
+                <div class="supported-formats">
+                    <span class="format-badge">.CSV</span>
+                </div>
+
+                <input type="file" id="file-input" accept=".csv" style="display: none;">
+            </div>
+        </div>
+
+        <!-- Dashboard View -->
+        <div id="dashboard">
+
+            <!-- PDF Export Wrapper -->
+            <div id="pdf-content">
+
+                <!-- ========== ABOVE THE FOLD ========== -->
+                <div class="top-dashboard-section">
+
+                    <!-- Summary Cards -->
+                    <div class="summary-grid">
+                        <div class="glass-card stat-card">
+                            <div class="stat-icon"><i class="ri-file-list-3-line"></i></div>
+                            <div class="stat-info">
+                                <h4>Dataset Name</h4>
+                                <p id="summary-filename">-</p>
+                            </div>
+                        </div>
+                        <div class="glass-card stat-card">
+                            <div class="stat-icon"><i class="ri-layout-row-line"></i></div>
+                            <div class="stat-info">
+                                <h4>Total Rows</h4>
+                                <p id="summary-rows">0</p>
+                            </div>
+                        </div>
+                        <div class="glass-card stat-card">
+                            <div class="stat-icon"><i class="ri-layout-column-line"></i></div>
+                            <div class="stat-info">
+                                <h4>Total Columns</h4>
+                                <p id="summary-cols">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Two-Column Grid: Schema | Filters + AI Chat -->
+                    <div class="main-content-grid">
+
+                        <!-- LEFT COLUMN: Schema -->
+                        <div class="left-column">
+                            <div class="glass-card schema-panel">
+                                <div class="panel-header">
+                                    <i class="ri-database-2-line"></i>
+                                    <h3>Column Schema</h3>
+                                </div>
+                                <ul class="column-list" id="column-list">
+                                    <!-- Populated by JS -->
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT COLUMN: Filters + Embedded AI Chat -->
+                        <div class="right-column">
+
+                            <!-- Embedded AI Chatbot Panel -->
+                            <button id="chatbot-toggle" title="Chat with AI">
+                                <i class="ri-sparkling-fill"></i>
+                            </button>
+                            <div id="chatbot-panel">
+                                <div class="chat-header">
+                                    <div class="chat-header-info">
+                                        <i class="ri-robot-2-line"></i>
+                                        <div>
+                                            <h3>DataDash AI</h3>
+                                            <p>Powered by Gemini Flash</p>
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; gap: 0.5rem;">
+                                        <button class="chat-close" id="chat-clear" title="Clear History"><i
+                                                class="ri-delete-bin-line"></i></button>
+                                    </div>
+                                </div>
+
+                                <div class="chat-messages" id="chat-messages">
+                                    <div class="chat-message message-ai">
+                                        Hi! I'm your AI data assistant. Upload a dataset and I can help you analyze it,
+                                        find trends, or answer specific questions about your data.
+                                    </div>
+                                </div>
+
+                                <div class="chat-prompts" id="chat-prompts" style="display: none;">
+                                    <div class="prompt-pill">Summarize dataset</div>
+                                    <div class="prompt-pill">Top performers</div>
+                                    <div class="prompt-pill">Detect anomalies</div>
+                                    <div class="prompt-pill">Show revenue trends</div>
+                                </div>
+
+                                <div class="chat-input-area">
+                                    <button class="mic-btn" id="mic-btn" title="Voice Input (English, Hindi, Telugu)"><i
+                                            class="ri-mic-line"></i></button>
+                                    <input type="text" class="chat-input" id="chat-input"
+                                        placeholder="Ask about your data...">
+                                    <button class="chat-send" id="chat-send"><i class="ri-send-plane-fill"></i></button>
+                                </div>
+                            </div>
+
+                        </div> <!-- End Right Column -->
+                    </div> <!-- End Main Content Grid -->
+                </div> <!-- End Top Dashboard Section -->
+
+                <!-- Scroll Divider -->
+                <div class="scroll-divider">
+                    <i class="ri-arrow-down-line"></i> Scroll to explore charts ↓
+                </div>
+
+                <!-- ========== BELOW THE FOLD ========== -->
+                <div class="below-the-fold-section">
+
+                    <!-- Filters Panel -->
+                    <div class="glass-card">
+                        <div class="panel-header">
+                            <i class="ri-filter-3-line"></i>
+                            <h3>Data Filters</h3>
+                        </div>
+                        <div class="filters-container" id="filters-container">
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">Processing categories...</p>
+                        </div>
+                    </div>
+
+                    <div style="height: 1.5rem;"></div>
+
+                    <!-- Charts Area -->
+                    <div class="charts-grid">
+                        <div class="glass-card chart-card full" data-pdf-avoid-break>
+                            <div class="chart-controls" id="controls-1"></div>
+                            <div class="chart-scroll-outer" id="scroll-1">
+                                <div class="chart-wrapper" id="wrapper-1">
+                                    <canvas id="chart-1"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card chart-card" data-pdf-avoid-break>
+                            <div class="chart-controls" id="controls-2"></div>
+                            <div class="chart-scroll-outer" id="scroll-2">
+                                <div class="chart-wrapper" id="wrapper-2">
+                                    <canvas id="chart-2"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card chart-card" data-pdf-avoid-break>
+                            <div class="chart-controls" id="controls-3"></div>
+                            <div class="chart-scroll-outer" id="scroll-3">
+                                <div class="chart-wrapper" id="wrapper-3">
+                                    <canvas id="chart-3"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Table -->
+                    <div class="glass-card" style="margin-top: 1rem;" data-pdf-avoid-break>
+                        <div class="panel-header">
+                            <i class="ri-table-line"></i>
+                            <h3>Data Preview (Top 100)</h3>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead id="data-table-head"></thead>
+                                <tbody id="data-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div> <!-- End Below the Fold Section -->
+            </div> <!-- End PDF Content -->
+
+        </div>
+    </div>
+
+    <!-- Main Logic -->
+    <script>
+        // Check API Key
+        if (GEMINI_API_KEY === "PASTE_API_KEY_HERE" || !GEMINI_API_KEY) {
+            document.getElementById('api-banner').style.display = 'block';
+        }
+
+        // ==========================================
+        // UI & Theme Management
+        // ==========================================
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = themeToggle.querySelector('i');
+
+        // Setup Chart Defaults for Inter font
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.plugins.tooltip.padding = 12;
+        Chart.defaults.plugins.tooltip.cornerRadius = 8;
+
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            themeIcon.className = isDark ? 'ri-sun-line' : 'ri-moon-line';
+
+            // Update global Chart.js defaults to match new theme
+            Chart.defaults.color = isDark ? '#6B7D8D' : '#6B7280';
+            Chart.defaults.scale.grid.color = isDark
+                ? 'rgba(255,255,255,0.04)'
+                : 'rgba(17,23,32,0.05)';
+            if (globalData.length > 0) renderCharts(currentFilteredData);
+        });
+
+        const showLoader = (msg) => {
+            document.getElementById('loader-text').innerText = msg || 'Processing...';
+            document.getElementById('loader-overlay').style.display = 'flex';
+        };
+        const hideLoader = () => document.getElementById('loader-overlay').style.display = 'none';
+
+        // ==========================================
+        // State Management
+        // ==========================================
+        let globalData = [];
+        let currentFilteredData = [];
+        let colTypes = {};
+        let currentFields = [];
+
+        let chartInstances = { 1: null, 2: null, 3: null };
+        let panelConfigs = {
+            1: { type: 'bar', numericCol: null, labelCol: null },
+            2: { type: 'line', numericCol: null, labelCol: null },
+            3: { type: 'doughnut', numericCol: null, labelCol: null }
+        };
+
+        const colors = [
+            /* Harmonious muted navy/blue palette — professional, calm */
+            '#2F6FED', /* Muted royal blue  */
+            '#4FA8D5', /* Soft sky teal     */
+            '#3B7DD8', /* Slate blue        */
+            '#5BB8E8', /* Light cyan-blue   */
+            '#1E5DBF', /* Deep navy blue    */
+            '#70C3F0', /* Pale sky blue     */
+            '#2A93C8', /* Ocean blue        */
+            '#93C5FD'  /* Soft periwinkle   */
+        ];
+
+        // ==========================================
+        // File Upload & Parsing (CSV + Excel)
+        // ==========================================
+        const uploadSection = document.getElementById('upload-section');
+        const fileInput = document.getElementById('file-input');
+
+        uploadSection.addEventListener('click', () => fileInput.click());
+        uploadSection.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadSection.classList.add('dragover');
+        });
+        uploadSection.addEventListener('dragleave', () => uploadSection.classList.remove('dragover'));
+        uploadSection.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            if (!file) return;
+            const ext = file.name.split('.').pop().toLowerCase();
+            showLoader(`Parsing ${file.name}...`);
+
+            if (ext === 'csv') {
+                Papa.parse(file, {
+                    header: true,
+                    skipEmptyLines: true,
+                    dynamicTyping: true,
+                    complete: (results) => {
+                        hideLoader();
+                        initDashboard(file.name, results.data, results.meta.fields);
+                    },
+                    error: (err) => {
+                        hideLoader();
+                        alert("Error parsing CSV: " + err.message);
+                    }
+                });
+            } else {
+                hideLoader();
+                alert('Unsupported file format. Please upload a CSV file.');
+            }
+        }
+
+        // ==========================================
+        // Dashboard Initialization & Logic
+        // ==========================================
+        function initDashboard(filename, data, fields) {
+            if (!data || data.length === 0 || !fields) {
+                alert("Dataset appears to be empty or malformed.");
+                return;
+            }
+
+            globalData = data;
+            currentFilteredData = data;
+            currentFields = fields;
+            colTypes = {};
+
+            // 1. Detect Types
+            fields.forEach(field => {
+                let type = 'categorical';
+                for (let i = 0; i < Math.min(data.length, 50); i++) {
+                    let val = data[i][field];
+                    if (val !== null && val !== undefined && val !== '') {
+                        if (typeof val === 'number') type = 'numeric';
+                        break;
+                    }
+                }
+                colTypes[field] = type;
+            });
+
+            // 2. UI Updates
+            document.getElementById('upload-view').style.display = 'none';
+            document.getElementById('header-actions').style.display = 'flex';
+            document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('chat-prompts').style.display = 'flex'; // Show AI prompts
+
+            document.getElementById('summary-filename').textContent = filename;
+            document.getElementById('summary-rows').textContent = data.length.toLocaleString();
+            document.getElementById('summary-cols').textContent = fields.length.toLocaleString();
+
+            // 3. Schema Panel
+            const colList = document.getElementById('column-list');
+            colList.innerHTML = fields.map(f => `
+                <li class="column-item">
+                    <span title="${f}">${f.length > 20 ? f.substring(0, 18) + '...' : f}</span>
+                    <span class="badge ${colTypes[f]}">${colTypes[f]}</span>
+                </li>
+            `).join('');
+
+            // 4. Filters
+            const catCols = fields.filter(f => colTypes[f] === 'categorical').slice(0, 4);
+            const filtersContainer = document.getElementById('filters-container');
+
+            if (catCols.length === 0) {
+                filtersContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem;">No categorical columns detected for filtering.</p>';
+            } else {
+                filtersContainer.innerHTML = catCols.map(col => {
+                    const uniqueValues = [...new Set(data.map(item => item[col]).filter(v => v !== null && v !== undefined))].sort();
+                    if (uniqueValues.length > 50) return ''; // Skip columns with too many unique values
+
+                    let options = `<option value="">All</option>`;
+                    uniqueValues.forEach(val => options += `<option value="${val}">${val}</option>`);
+
+                    return `
+                        <div class="filter-group">
+                            <label class="filter-label">${col}</label>
+                            <select class="select-input filter-select" data-column="${col}">
+                                ${options}
+                            </select>
+                        </div>
+                    `;
+                }).join('');
+
+                // Attach Filter Events
+                document.querySelectorAll('.filter-select').forEach(select => {
+                    select.addEventListener('change', applyFilters);
+                });
+            }
+
+            // 5. Setup Charts
+            const numericCols = fields.filter(f => colTypes[f] === 'numeric');
+            const targetNumeric = numericCols.length > 0 ? numericCols[0] : null;
+            const targetLabel = catCols.length > 0 ? catCols[0] : null;
+
+            if (targetNumeric) {
+                [1, 2, 3].forEach(id => {
+                    panelConfigs[id].numericCol = targetNumeric;
+                    panelConfigs[id].labelCol = targetLabel;
+                    if (id === 2 && numericCols.length > 1) panelConfigs[id].numericCol = numericCols[1];
+                    setupChartControls(id, numericCols, Object.keys(colTypes).filter(k => colTypes[k] === 'categorical'));
+                });
+                renderCharts(data);
+            }
+
+            // 6. Data Table
+            renderDataTable(data);
+
+            // 7. Notify Chatbot
+            addAIMessage(`I see you uploaded **${filename}** with ${fields.length} columns and ${data.length} rows. How can I help you analyze it? You can click the suggested prompts below to start.`);
+        }
+
+        function applyFilters() {
+            const selects = document.querySelectorAll('.filter-select');
+            const activeFilters = {};
+
+            selects.forEach(select => {
+                if (select.value) activeFilters[select.dataset.column] = select.value;
+            });
+
+            currentFilteredData = globalData.filter(row => {
+                return Object.keys(activeFilters).every(key => String(row[key]) === activeFilters[key]);
+            });
+
+            renderCharts(currentFilteredData);
+            renderDataTable(currentFilteredData);
+        }
+
+        // ==========================================
+        // Charts Rendering
+        // ==========================================
+        function setupChartControls(id, numericCols, catCols) {
+            const container = document.getElementById(`controls-${id}`);
+
+            const createSelect = (options, activeValue, callback) => {
+                const sel = document.createElement('select');
+                options.forEach(opt => {
+                    const o = document.createElement('option');
+                    o.value = opt.value; o.textContent = opt.label;
+                    if (opt.value === activeValue) o.selected = true;
+                    sel.appendChild(o);
+                });
+                sel.addEventListener('change', (e) => callback(e.target.value));
+                return sel;
+            };
+
+            const typeSel = createSelect(
+                [{ value: 'bar', label: '📊 Bar' }, { value: 'line', label: '📈 Line' }, { value: 'doughnut', label: '🍩 Pie' }],
+                panelConfigs[id].type,
+                (val) => { panelConfigs[id].type = val; renderCharts(currentFilteredData); }
+            );
+
+            const numSel = createSelect(
+                numericCols.map(c => ({ value: c, label: `Y: ${c}` })),
+                panelConfigs[id].numericCol,
+                (val) => { panelConfigs[id].numericCol = val; renderCharts(currentFilteredData); }
+            );
+
+            const catSel = createSelect(
+                [{ value: '', label: 'X: Index' }].concat(catCols.map(c => ({ value: c, label: `X: ${c}` }))),
+                panelConfigs[id].labelCol || '',
+                (val) => { panelConfigs[id].labelCol = val || null; renderCharts(currentFilteredData); }
+            );
+
+            container.innerHTML = '';
+            container.append(typeSel, numSel, catSel);
+        }
+
+        function renderCharts(data) {
+            [1, 2, 3].forEach(id => {
+                const config = panelConfigs[id];
+                if (!config.numericCol) return;
+
+                const isPie = config.type === 'doughnut';
+                const isBar = config.type === 'bar';
+
+                let chartLabels = [];
+                let chartData = [];
+
+                if (config.labelCol) {
+                    const aggregated = {};
+                    data.forEach(row => {
+                        const label = String(row[config.labelCol] || 'Unknown');
+                        const val = parseFloat(row[config.numericCol]) || 0;
+                        aggregated[label] = (aggregated[label] || 0) + val;
+                    });
+                    const sortedEntries = Object.entries(aggregated).sort((a, b) => b[1] - a[1]);
+                    const topN = isPie ? 6 : 20;
+                    const sliced = sortedEntries.slice(0, topN);
+                    chartLabels = sliced.map(e => e[0]);
+                    chartData = sliced.map(e => e[1]);
+                } else {
+                    const limit = isPie ? 6 : 50;
+                    const sliced = data.slice(0, limit);
+                    chartLabels = sliced.map((_, i) => `Row ${i + 1}`);
+                    chartData = sliced.map(r => r[config.numericCol] || 0);
+                }
+
+                if (chartInstances[id]) chartInstances[id].destroy();
+
+                const canvas = document.getElementById(`chart-${id}`);
+                const wrapper = document.getElementById(`wrapper-${id}`);
+                const ctx = canvas.getContext('2d');
+                const isDark = document.body.classList.contains('dark-mode');
+
+                // Dynamic width for bar charts with many labels
+                if (isBar && chartLabels.length > 8) {
+                    const minBarWidth = 60; // wider bars for professional look
+                    const computedWidth = Math.max(
+                        wrapper.parentElement.clientWidth,
+                        chartLabels.length * minBarWidth
+                    );
+                    wrapper.style.width = computedWidth + 'px';
+                } else {
+                    wrapper.style.width = '100%';
+                }
+
+                const lineColor = colors[id - 1];
+                const datasets = [{
+                    label: config.numericCol,
+                    data: chartData,
+                    backgroundColor: isPie
+                        ? colors
+                        : (config.type === 'line'
+                            ? `${lineColor}18`
+                            : colors[id - 1]),
+                    borderColor: isPie
+                        ? (isDark ? '#0F1C34' : '#ffffff')
+                        : colors[id - 1],
+                    borderWidth: isPie ? 2 : 1.5,
+                    fill: config.type === 'line',
+                    tension: 0.4,
+                    borderRadius: isBar ? 4 : 0,
+                    pointBackgroundColor: colors[id - 1],
+                    pointRadius: config.type === 'line' ? 4 : 0
+                }];
+
+                chartInstances[id] = new Chart(ctx, {
+                    type: config.type,
+                    data: { labels: chartLabels, datasets: datasets },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: { duration: 500, easing: 'easeOutQuart' },
+                        plugins: {
+                            legend: {
+                                display: isPie,
+                                position: 'right',
+                                labels: {
+                                    color: isDark ? '#94A3B8' : '#0F172A',
+                                    usePointStyle: true,
+                                    padding: 16,
+                                    font: { size: 12 }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: isDark ? '#0F1C34' : '#0F172A',
+                                titleColor: '#E2E8F0',
+                                bodyColor: '#94A3B8',
+                                borderColor: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.08)',
+                                borderWidth: 1
+                            }
+                        },
+                        scales: isPie ? {} : {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: isDark ? 'rgba(148,163,184,0.06)' : 'rgba(15,23,42,0.05)',
+                                    borderDash: [4, 4]
+                                },
+                                ticks: { color: isDark ? '#94A3B8' : '#64748B', font: { size: 11 } }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: {
+                                    color: isDark ? '#94A3B8' : '#64748B',
+                                    font: { size: 11 },
+                                    maxRotation: 45,
+                                    autoSkip: false /* Prevents labels from randomly hiding */
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+        }
+
+        // ==========================================
+        // Data Table
+        // ==========================================
+        function renderDataTable(data) {
+            const thead = document.getElementById('data-table-head');
+            const tbody = document.getElementById('data-table-body');
+
+            thead.innerHTML = `<tr>${currentFields.map(f => `<th>${f}</th>`).join('')}</tr>`;
+
+            const displayRows = data.slice(0, 100);
+            tbody.innerHTML = displayRows.map(row =>
+                `<tr>${currentFields.map(f => `<td>${row[f] !== null ? row[f] : ''}</td>`).join('')}</tr>`
+            ).join('');
+        }
+
+        // ==========================================
+        // PDF Export & CSV Export
+        // ==========================================
+        document.getElementById('btn-export-csv').addEventListener('click', () => {
+            if (!currentFilteredData || currentFilteredData.length === 0) return;
+            const csv = Papa.unparse(currentFilteredData);
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'DataDash_Export.csv';
+            link.click();
+        });
+
+        document.getElementById('btn-export-pdf').addEventListener('click', () => {
+            const btn = document.getElementById('btn-export-pdf');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Capturing...';
+            btn.disabled = true;
+
+            window.scrollTo(0, 0);
+
+            new Promise(resolve => setTimeout(resolve, 300)).then(() => {
+                // STEP 2: Build hidden Screenshot 1 div
+                const s1 = document.createElement('div');
+                s1.style.position = 'absolute';
+                s1.style.top = '0';
+                s1.style.left = '0';
+                s1.style.width = '1200px';
+                s1.style.backgroundColor = getComputedStyle(document.body).getPropertyValue('--bg-body').trim() || '#F7F8FA';
+                s1.style.zIndex = '-9999';
+                s1.style.padding = '32px';
+                s1.style.fontFamily = getComputedStyle(document.body).fontFamily;
+
+                // Get elements to clone
+                const statCards = document.querySelectorAll('.stat-card');
+                const schemaPanel = document.querySelector('.schema-panel').closest('.glass-card') || document.querySelector('.schema-panel');
+                const filtersPanel = document.getElementById('filters-container').closest('.glass-card');
+                const chatPanel = document.getElementById('chatbot-panel');
+
+                // Wrapper for stat cards
+                const statWrapper = document.createElement('div');
+                statWrapper.style.display = 'flex';
+                statWrapper.style.gap = '16px';
+                statWrapper.style.marginBottom = '16px';
+                if (statCards.length >= 3) {
+                    for (let i = 0; i < 3; i++) {
+                        let clone = statCards[i].cloneNode(true);
+                        clone.style.flex = '1';
+                        statWrapper.appendChild(clone);
+                    }
+                }
+
+                // Wrapper for schema and filters
+                const schemaFilterWrapper = document.createElement('div');
+                schemaFilterWrapper.style.display = 'flex';
+                schemaFilterWrapper.style.gap = '16px';
+                schemaFilterWrapper.style.marginBottom = '16px';
+
+                if (schemaPanel && filtersPanel) {
+                    const schemaClone = schemaPanel.cloneNode(true);
+                    schemaClone.style.flex = '1';
+                    const filtersClone = filtersPanel.cloneNode(true);
+                    filtersClone.style.flex = '1';
+
+                    schemaFilterWrapper.appendChild(schemaClone);
+                    schemaFilterWrapper.appendChild(filtersClone);
+                }
+
+                // Chat card
+                let chatClone = null;
+                if (chatPanel) {
+                    chatClone = chatPanel.cloneNode(true);
+                    chatClone.style.width = '100%';
+                }
+
+                s1.appendChild(statWrapper);
+                s1.appendChild(schemaFilterWrapper);
+                if (chatClone) s1.appendChild(chatClone);
+
+                document.body.appendChild(s1);
+
+                return html2canvas(s1, {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: getComputedStyle(document.body).getPropertyValue('--bg-body').trim() || '#0D1117',
+                    logging: false,
+                    width: 1200
+                }).then(canvas1 => {
+                    s1.remove();
+
+                    // STEP 4: Build hidden Screenshot 2 div
+                    const s2 = document.createElement('div');
+                    s2.style.position = 'absolute';
+                    s2.style.top = '0';
+                    s2.style.left = '0';
+                    s2.style.width = '1200px';
+                    s2.style.backgroundColor = getComputedStyle(document.body).getPropertyValue('--bg-body').trim() || '#F7F8FA';
+                    s2.style.zIndex = '-9999';
+                    s2.style.padding = '32px';
+                    s2.style.fontFamily = getComputedStyle(document.body).fontFamily;
+
+                    const chartCards = document.querySelectorAll('.chart-card');
+
+                    const chartWrapper = document.createElement('div');
+                    chartWrapper.style.display = 'flex';
+                    chartWrapper.style.flexDirection = 'column';
+                    chartWrapper.style.gap = '20px';
+
+                    chartCards.forEach(card => {
+                        const cardClone = card.cloneNode(true);
+                        cardClone.style.width = '100%';
+
+                        // Replace canvas with image
+                        const originalCanvas = card.querySelector('canvas');
+                        const clonedCanvas = cardClone.querySelector('canvas');
+
+                        if (originalCanvas && clonedCanvas) {
+                            const img = document.createElement('img');
+                            img.src = originalCanvas.toDataURL('image/png');
+                            img.style.width = '100%';
+                            img.style.height = 'auto';
+                            clonedCanvas.parentNode.replaceChild(img, clonedCanvas);
+                        }
+
+                        chartWrapper.appendChild(cardClone);
+                    });
+
+                    s2.appendChild(chartWrapper);
+                    document.body.appendChild(s2);
+
+                    return html2canvas(s2, {
+                        scale: 2,
+                        useCORS: true,
+                        allowTaint: true,
+                        backgroundColor: getComputedStyle(document.body).getPropertyValue('--bg-body').trim() || '#0D1117',
+                        logging: false,
+                        width: 1200
+                    }).then(canvas2 => {
+                        s2.remove();
+
+                        // STEP 6: Build the PDF
+                        const { jsPDF } = window.jspdf;
+                        const pdf = new jsPDF('p', 'mm', 'a4');
+
+                        // Page 1
+                        const imgWidth = 190;
+                        const imgHeight1 = (canvas1.height / canvas1.width) * imgWidth;
+                        pdf.addImage(canvas1.toDataURL('image/png'), 'PNG', 10, 10, imgWidth, imgHeight1);
+
+                        // Page 2
+                        pdf.addPage();
+                        const imgHeight2 = (canvas2.height / canvas2.width) * imgWidth;
+                        pdf.addImage(canvas2.toDataURL('image/png'), 'PNG', 10, 10, imgWidth, imgHeight2);
+
+                        pdf.save('DataDash_Report.pdf');
+
+                        // STEP 7: Cleanup
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                        window.scrollTo(0, 0);
+                    });
+                });
+            }).catch(err => {
+                console.error(err);
+                const btn = document.getElementById('btn-export-pdf');
+                // Could be that btn lost its original text reference due to scope, use simple text
+                btn.innerHTML = '<i class="ri-file-pdf-2-line"></i> Export PDF';
+                btn.disabled = false;
+                alert("Error during PDF generation.");
+            });
+        });
+
+        // Share Button — copies current page URL with a ?shared=1 param
+        function showToast(msg) {
+            let toast = document.getElementById('toast-notification');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast-notification';
+                toast.className = 'toast';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        document.getElementById('btn-share').addEventListener('click', () => {
+            const shareUrl = window.location.href.split('?')[0] + '?shared=1';
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                showToast('✓ Dashboard link copied!');
+            }).catch(() => {
+                // Fallback for browsers without clipboard API
+                const ta = document.createElement('textarea');
+                ta.value = shareUrl;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('✓ Dashboard link copied!');
+            });
+        });
+
+        // ==========================================
+        // AI Chatbot Integration (Gemini 3.1 Flash / 1.5 Flash)
+        // ==========================================
+        const chatPanel = document.getElementById('chatbot-panel');
+        const chatInput = document.getElementById('chat-input');
+        const chatSend = document.getElementById('chat-send');
+        const chatMessages = document.getElementById('chat-messages');
+        const chatClear = document.getElementById('chat-clear');
+
+        // Chat panel is now embedded inline — no toggle/close needed
+
+
+        chatClear.addEventListener('click', () => {
+            chatMessages.innerHTML = '';
+            chatHistory = [];
+            addAIMessage("Chat history cleared. How can I help you?");
+        });
+
+        // Chat History for API context
+        let chatHistory = [];
+
+        // Pre-canned prompts
+        document.querySelectorAll('.prompt-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                chatInput.value = pill.innerText;
+                handleChatSend();
+            });
+        });
+
+        chatSend.addEventListener('click', handleChatSend);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleChatSend();
+        });
+
+        async function handleChatSend() {
+            const text = chatInput.value.trim();
+            if (!text) return;
+
+            // 1. Add User Message UI
+            addUserMessage(text);
+            chatInput.value = '';
+
+            // 2. Add Typing Indicator
+            const typingId = showTypingIndicator();
+
+            // 3. Check API Key
+            if (GEMINI_API_KEY === "PASTE_API_KEY_HERE" || !GEMINI_API_KEY) {
+                removeMessage(typingId);
+                addAIMessage("⚠️ **API Key Missing**\nPlease add your Gemini API Key in the `index.html` file to enable AI responses.");
+                return;
+            }
+
+            if (globalData.length === 0) {
+                removeMessage(typingId);
+                addAIMessage("Please upload a dataset first so I can analyze it for you.");
+                return;
+            }
+
+            // 4. Build Context
+            const contextStr = buildDatasetContext();
+
+            // Append context system prompt internally for the first call
+            let promptText = text;
+            if (chatHistory.length === 0) {
+                promptText = `You are an expert Data Analyst AI. You are helping a user analyze their dataset via a dashboard called DataDash. 
+                
+Here is a summary of the uploaded dataset:
+${contextStr}
+
+User Question: ${text}`;
+            }
+
+            // Standardize on OpenAI format internally
+            chatHistory.push({ role: "user", content: promptText });
+
+            const isOpenRouter = GEMINI_API_KEY.startsWith('sk-or-v1-');
+            let apiUrl, fetchHeaders, fetchBody;
+
+            if (isOpenRouter) {
+                apiUrl = "https://openrouter.ai/api/v1/chat/completions";
+                fetchHeaders = {
+                    "Authorization": `Bearer ${GEMINI_API_KEY}`,
+                    "Content-Type": "application/json"
+                };
+                fetchBody = JSON.stringify({
+                    model: "google/gemini-2.5-flash", // You can use 2.5-flash or 1.5-flash on OpenRouter
+                    messages: chatHistory,
+                    temperature: 0.2,
+                    max_tokens: 800
+                });
+            } else {
+                apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+                fetchHeaders = { 'Content-Type': 'application/json' };
+                // Convert back to Gemini native format
+                const geminiContents = chatHistory.map(msg => ({
+                    role: msg.role === "assistant" ? "model" : "user",
+                    parts: [{ text: msg.content }]
+                }));
+                fetchBody = JSON.stringify({
+                    contents: geminiContents,
+                    generationConfig: { temperature: 0.2, maxOutputTokens: 800 }
+                });
+            }
+
+            try {
+                // 6. Call API
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: fetchHeaders,
+                    body: fetchBody
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.error?.message || errData.error || "API Error");
+                }
+
+                const data = await response.json();
+                let aiResponseText = "Sorry, I couldn't generate a response.";
+
+                if (isOpenRouter) {
+                    if (data.choices && data.choices.length > 0) {
+                        aiResponseText = data.choices[0].message.content;
+                    }
+                } else {
+                    if (data.candidates && data.candidates.length > 0) {
+                        aiResponseText = data.candidates[0].content.parts[0].text;
+                    }
+                }
+
+                // Append AI to history
+                chatHistory.push({ role: "assistant", content: aiResponseText });
+
+                // Update UI
+                removeMessage(typingId);
+                addAIMessage(aiResponseText);
+
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                removeMessage(typingId);
+                addAIMessage(`❌ **Error connecting to AI:**\n${error.message}\n\nPlease check your API key and internet connection.`);
+                // Remove the failed user prompt from history to prevent getting stuck
+                chatHistory.pop();
+            }
+        }
+
+        // --- Context Builder ---
+        // Intelligently summarizes the dataset without sending raw massive JSON
+        function buildDatasetContext() {
+            const rows = globalData.length;
+            const cols = currentFields.length;
+
+            let context = `- Total Rows: ${rows}\n`;
+            context += `- Total Columns: ${cols}\n`;
+            context += `- Columns & Types: \n`;
+
+            const numericCols = currentFields.filter(f => colTypes[f] === 'numeric');
+
+            currentFields.forEach(f => {
+                context += `  - ${f} (${colTypes[f]})\n`;
+            });
+
+            context += `\n- Top 3 Row Sample Data:\n`;
+            const sample = globalData.slice(0, 3);
+            context += JSON.stringify(sample, null, 2);
+
+            // Add mathematical summaries for numeric columns
+            if (numericCols.length > 0) {
+                context += `\n\n- Numeric Summaries:\n`;
+                numericCols.slice(0, 5).forEach(col => { // Max 5 to save tokens
+                    let sum = 0, min = Infinity, max = -Infinity, validRows = 0;
+                    globalData.forEach(r => {
+                        const val = parseFloat(r[col]);
+                        if (!isNaN(val)) {
+                            sum += val; validRows++;
+                            if (val < min) min = val;
+                            if (val > max) max = val;
+                        }
+                    });
+                    if (validRows > 0) {
+                        const avg = sum / validRows;
+                        context += `  - ${col}: Min=${min}, Max=${max}, Avg=${avg.toFixed(2)}\n`;
+                    }
+                });
+            }
+            return context;
+        }
+
+
+        // ==========================================
+        // Voice Assistant Integration
+        // ==========================================
+        const micBtn = document.getElementById('mic-btn');
+        let recognition = null;
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            // en-IN covers a lot of regional accent nuances
+            recognition.lang = 'en-IN';
+
+            recognition.onstart = function () {
+                micBtn.classList.add('mic-listening');
+            };
+
+            recognition.onresult = function (event) {
+                const transcript = event.results[0][0].transcript;
+                chatInput.value = transcript;
+                micBtn.classList.remove('mic-listening');
+                // Automatically send
+                handleChatSend();
+            };
+
+            recognition.onerror = function (event) {
+                console.error("Speech recognition error", event.error);
+                micBtn.classList.remove('mic-listening');
+            };
+
+            recognition.onend = function () {
+                micBtn.classList.remove('mic-listening');
+            };
+
+            micBtn.addEventListener('click', () => {
+                if (micBtn.classList.contains('mic-listening')) {
+                    recognition.stop();
+                } else {
+                    try {
+                        recognition.start();
+                    } catch (e) {
+                        console.error(e);
+                    }
+                }
+            });
+        } else {
+            if (micBtn) micBtn.style.display = 'none';
+        }
+
+        // --- Chat UI Helpers ---
+        function addUserMessage(text) {
+            const div = document.createElement('div');
+            div.className = 'chat-message message-user';
+            div.textContent = text; // Plain text to avoid XSS
+            chatMessages.appendChild(div);
+            scrollToBottom();
+        }
+
+        function addAIMessage(markdownText) {
+            const div = document.createElement('div');
+            div.className = 'chat-message message-ai';
+            // Use marked library to parse markdown
+            div.innerHTML = marked.parse(markdownText);
+            chatMessages.appendChild(div);
+            scrollToBottom();
+        }
+
+        function showTypingIndicator() {
+            const id = 'typing-' + Date.now();
+            const div = document.createElement('div');
+            div.className = 'chat-message message-ai';
+            div.id = id;
+            div.innerHTML = `
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            chatMessages.appendChild(div);
+            scrollToBottom();
+            return id;
+        }
+
+        function removeMessage(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function scrollToBottom() {
+            chatMessages.scrollTo({ top: chatMessages.scrollHeight, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // Voice Output (TTS) Integration
+        // ==========================================
+        (function () {
+            let ttsEnabled = true;
+
+            // 1. Add mute/unmute toggle button near mic button
+            const micBtn = document.getElementById('mic-btn');
+            if (micBtn && micBtn.parentNode) {
+                const toggleBtn = document.createElement('button');
+                toggleBtn.className = 'mic-btn';
+                toggleBtn.id = 'tts-toggle-btn';
+                toggleBtn.title = 'Toggle Voice Output';
+                toggleBtn.innerHTML = '<i class="ri-volume-up-line"></i>';
+                micBtn.parentNode.insertBefore(toggleBtn, micBtn.nextSibling);
+
+                toggleBtn.addEventListener('click', () => {
+                    ttsEnabled = !ttsEnabled;
+                    toggleBtn.innerHTML = ttsEnabled ? '<i class="ri-volume-up-line"></i>' : '<i class="ri-volume-mute-line"></i>';
+                    if (!ttsEnabled && window.speechSynthesis) {
+                        window.speechSynthesis.cancel();
+                    }
+                });
+            }
+
+            // 2. Language detection and speech
+            function detectLanguage(text) {
+                if (/[\u0900-\u097F]/.test(text)) return 'hi-IN';
+                if (/[\u0C00-\u0C7F]/.test(text)) return 'te-IN';
+                if (/[\u0C80-\u0CFF]/.test(text)) return 'kn-IN';
+                if (/[\u0B80-\u0BFF]/.test(text)) return 'ta-IN';
+                if (/[\u0D00-\u0D7F]/.test(text)) return 'ml-IN';
+                if (/[\u4E00-\u9FFF]/.test(text)) return 'zh-CN';
+                if (/[\u3040-\u30FF]/.test(text)) return 'ja-JP';
+                if (/[\u0400-\u04FF]/.test(text)) return 'ru-RU';
+                if (/[\u0600-\u06FF]/.test(text)) return 'ar-SA';
+                if (/[áéíóúñÁÉÍÓÚÑ]/.test(text)) return 'es-ES';
+                if (/[àèùâêîôûçÀÈÙÂÊÎÔÛÇ]/.test(text)) return 'fr-FR';
+                return 'en-US';
+            }
+
+            let currentUtterance = null;
+            function cleanTextForSpeech(text) {
+                return text.replace(/[*#`]/g, '').trim();
+            }
+
+            function speakText(text) {
+                if (!window.speechSynthesis) return;
+                window.speechSynthesis.cancel();
+
+                const cleanText = cleanTextForSpeech(text);
+                if (!cleanText) return;
+
+                currentUtterance = new SpeechSynthesisUtterance(cleanText);
+                currentUtterance.lang = detectLanguage(cleanText);
+                window.speechSynthesis.speak(currentUtterance);
+            }
+
+            function addReplayButton(node) {
+                if (node.querySelector('.tts-replay-btn') || node.querySelector('.typing-indicator')) return;
+
+                const replayBtn = document.createElement('button');
+                replayBtn.className = 'tts-replay-btn mic-btn';
+                replayBtn.innerHTML = '<i class="ri-volume-up-line"></i>';
+                replayBtn.title = 'Replay message';
+                replayBtn.style.position = 'absolute';
+                replayBtn.style.top = '10px';
+                replayBtn.style.right = '10px';
+                replayBtn.style.width = '28px';
+                replayBtn.style.height = '28px';
+                replayBtn.style.padding = '0';
+                replayBtn.style.display = 'inline-flex';
+                replayBtn.style.background = 'var(--bg-card-solid)';
+                replayBtn.style.border = '1px solid var(--border-color)';
+                replayBtn.style.boxShadow = 'var(--shadow-sm)';
+
+                replayBtn.addEventListener('click', () => {
+                    speakText(node.innerText);
+                });
+
+                node.style.paddingRight = '45px';
+                node.appendChild(replayBtn);
+            }
+
+            // 3. Hook into new messages using MutationObserver
+            const chatMessages = document.getElementById('chat-messages');
+            if (chatMessages) {
+                const observer = new MutationObserver((mutations) => {
+                    mutations.forEach((mutation) => {
+                        mutation.addedNodes.forEach((node) => {
+                            if (node.nodeType === 1 && node.classList.contains('message-ai')) {
+                                if (node.querySelector('.typing-indicator')) return;
+
+                                addReplayButton(node);
+
+                                if (ttsEnabled) {
+                                    setTimeout(() => speakText(node.innerText), 100);
+                                }
+                            }
+                        });
+                    });
+                });
+                observer.observe(chatMessages, { childList: true });
+
+                // Apply replay button to existing messages on load
+                chatMessages.querySelectorAll('.message-ai').forEach(node => {
+                    addReplayButton(node);
+                });
+            }
+        })();
+    </script>
+</body>
+
+</html>
